@@ -4,11 +4,11 @@ const STORAGE_KEY = "thaissap_nails_data_v1";
 // Dados iniciais da Thaissap_Nails (sincronizados com o localStorage quando houver alterações no painel)
 const STUDIO_PROFILE = {
   name: "Thaissap_Nails",
-  location: "Belo Horizonte / Contagem - MG",
+  location: "Morada da Serra, Ibirité - MG",
   bio: "Especialista em alongamento, blindagem e esmaltação em gel. Cuidado, acabamento natural e pontualidade em cada atendimento.",
-  address: "Rua das Flores, 120 - Sala 02",
-  whatsappNumber: "5531999999999", // DDI + DDD + número sem espaços
-  instagramUrl: "https://instagram.com",
+  address: "Morada da Serra, Ibirité - MG",
+  whatsappNumber: "5531997227572", // DDI + DDD + número sem espaços
+  instagramUrl: "https://instagram.com/thaissap_nails",
   avatar: "https://placehold.co/130x130/2c1820/ffffff?text=TN",
   workHours: {
     start: "09:00",
