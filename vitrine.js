@@ -1,13 +1,18 @@
-// Chave compartilhada com o painel administrativo (adm.js)
-const STORAGE_KEY = "thaissap_nails_data_v1";
+import { db } from "./firebase-config.js";
+import {
+  doc,
+  getDoc,
+  collection,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-// Dados iniciais da Thaissap_Nails (sincronizados com o localStorage quando houver alterações no painel)
+// Dados padrão usados como fallback se o Firestore ainda não tiver documentos populados
 const STUDIO_PROFILE = {
   name: "Thaissap_Nails",
   location: "Morada da Serra, Ibirité - MG",
   bio: "Especialista em alongamento, blindagem e esmaltação em gel. Cuidado, acabamento natural e pontualidade em cada atendimento.",
   address: "Morada da Serra, Ibirité - MG",
-  whatsappNumber: "5531997227572", // DDI + DDD + número sem espaços
+  whatsappNumber: "5531997227572",
   instagramUrl: "https://instagram.com/thaissap_nails",
   avatar: "https://placehold.co/130x130/2c1820/ffffff?text=TN",
   workHours: {
@@ -15,11 +20,11 @@ const STUDIO_PROFILE = {
     end: "18:00",
     stepMinutes: 30
   },
-  depositPercent: 30, // Percentual de sinal para reserva
+  depositPercent: 30,
   bookedByDate: {}
 };
 
-const SERVICES = [
+let SERVICES = [
   {
     id: "alongamento-fibra",
     title: "Alongamento em fibra de vidro",
@@ -84,37 +89,9 @@ const SERVICES = [
   }
 ];
 
-// Sincroniza serviços, perfil e horários bloqueados salvos no painel admin
-function syncDataFromStorage() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-
-    const savedData = JSON.parse(raw);
-    if (!savedData || typeof savedData !== "object") return;
-
-    if (savedData.profile) {
-      Object.assign(STUDIO_PROFILE, savedData.profile);
-    }
-
-    if (Array.isArray(savedData.services)) {
-      SERVICES.length = 0;
-      SERVICES.push(...savedData.services);
-    }
-
-    if (savedData.bookedByDate && typeof savedData.bookedByDate === "object") {
-      STUDIO_PROFILE.bookedByDate = savedData.bookedByDate;
-    }
-  } catch (error) {
-    console.error("Erro ao sincronizar dados com o localStorage:", error);
-  }
-}
-
-// Estado da seleção atual no modal
 let selectedService = null;
 let selectedAddonIds = new Set();
 
-// Referências dos elementos do DOM no index.html
 const els = {
   avatar: document.getElementById("nail-avatar"),
   name: document.getElementById("nail-name"),
@@ -151,7 +128,6 @@ const els = {
   depositBox: document.getElementById("deposit-box")
 };
 
-// Funções auxiliares de formatação e conversão de tempo
 function formatCurrency(value) {
   return Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
@@ -181,7 +157,31 @@ function minutesToTime(totalMinutes) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
-// Renderiza informações principais do perfil
+// Busca perfil, serviços e bloqueios no Cloud Firestore
+async function loadDataFromFirestore() {
+  try {
+    const profileSnap = await getDoc(doc(db, "estudio", "perfil"));
+    if (profileSnap.exists()) {
+      Object.assign(STUDIO_PROFILE, profileSnap.data());
+    }
+
+    const servicesSnap = await getDocs(collection(db, "servicos"));
+    if (!servicesSnap.empty) {
+      SERVICES = servicesSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    }
+
+    const blocksSnap = await getDocs(collection(db, "bloqueios"));
+    const mapByDate = {};
+    blocksSnap.forEach((d) => {
+      const data = d.data();
+      mapByDate[d.id] = Array.isArray(data.items) ? data.items : [];
+    });
+    STUDIO_PROFILE.bookedByDate = mapByDate;
+  } catch (error) {
+    console.error("Erro ao carregar dados do Firestore:", error);
+  }
+}
+
 function renderProfile() {
   els.avatar.src = STUDIO_PROFILE.avatar;
   els.name.textContent = STUDIO_PROFILE.name;
@@ -196,11 +196,10 @@ function renderProfile() {
   els.whatsapp.href = `https://wa.me/${STUDIO_PROFILE.whatsappNumber}?text=${defaultMsg}`;
 }
 
-// Renderiza cards da vitrine de serviços
 function renderServices() {
   els.servicesGrid.innerHTML = "";
 
-  if (SERVICES.length === 0) {
+  if (!SERVICES || SERVICES.length === 0) {
     els.servicesGrid.innerHTML = "<p>Nenhum serviço disponível no momento.</p>";
     return;
   }
@@ -237,7 +236,6 @@ function renderServices() {
   });
 }
 
-// Calcula preço e duração totais somando adicionais marcados
 function getTotals() {
   if (!selectedService) return { price: 0, duration: 0 };
 
@@ -254,14 +252,12 @@ function getTotals() {
   return { price, duration };
 }
 
-// Atualiza resumo de valor e duração dentro do modal
 function updateModalSummary() {
   const { price, duration } = getTotals();
   els.summaryPrice.textContent = formatCurrency(price);
   els.summaryDuration.textContent = `(${formatDuration(duration)})`;
 }
 
-// Abre o modal na Etapa 1 com detalhes do serviço
 function openServiceModal(serviceId) {
   selectedService = SERVICES.find((s) => s.id === serviceId);
   if (!selectedService) return;
@@ -342,14 +338,11 @@ function closeServiceModal() {
   selectedService = null;
 }
 
-// Gera horários disponíveis evitando conflitos com bloqueios salvos no painel admin
 function renderAvailableSlots(dateStr) {
   els.bookingSlot.value = "";
   els.slotsContainer.innerHTML = "";
 
   if (!dateStr || !selectedService) return;
-
-  syncDataFromStorage();
 
   const { duration } = getTotals();
   const startDay = timeToMinutes(STUDIO_PROFILE.workHours.start);
@@ -401,7 +394,6 @@ function renderAvailableSlots(dateStr) {
   });
 }
 
-// Avança para a Etapa 2 (data, horário e dados da cliente)
 els.btnNextStep.addEventListener("click", () => {
   const { price, duration } = getTotals();
   const depositValue = price * (STUDIO_PROFILE.depositPercent / 100);
@@ -430,7 +422,6 @@ els.bookingDate.addEventListener("change", (e) => {
   renderAvailableSlots(e.target.value);
 });
 
-// Envia a solicitação de agendamento formatada para o WhatsApp
 els.bookingForm.addEventListener("submit", (e) => {
   e.preventDefault();
 
@@ -462,20 +453,10 @@ els.bookingForm.addEventListener("submit", (e) => {
   window.open(waUrl, "_blank", "noopener,noreferrer");
 });
 
-// Eventos para fechar o modal
 els.closeBtn.addEventListener("click", closeServiceModal);
 els.backdrop.addEventListener("click", closeServiceModal);
 
-// Atualiza a vitrine automaticamente se o painel admin for modificado em outra aba
-window.addEventListener("storage", (event) => {
-  if (event.key === STORAGE_KEY) {
-    syncDataFromStorage();
-    renderProfile();
-    renderServices();
-  }
-});
-
-// Inicialização da vitrine
-syncDataFromStorage();
+// Inicialização assíncrona com Firestore
+await loadDataFromFirestore();
 renderProfile();
 renderServices();
