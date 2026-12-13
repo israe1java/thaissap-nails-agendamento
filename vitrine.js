@@ -12,7 +12,7 @@ const STUDIO_PROFILE = {
   location: "Morada da Serra, Ibirité - MG",
   bio: "Especialista em alongamento, blindagem e esmaltação em gel. Cuidado, acabamento natural e pontualidade em cada atendimento.",
   address: "Morada da Serra, Ibirité - MG",
-  whatsappNumber: "5531997227572",
+  whatsappNumber: "5531996905759",
   instagramUrl: "https://instagram.com/thaissap_nails",
   avatar: "https://placehold.co/130x130/2c1820/ffffff?text=TN",
   workHours: {
