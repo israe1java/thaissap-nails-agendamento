@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Admin | Thaissap_Nails</title>
+  <link rel="stylesheet" href="adm.css" />
+</head>
+<body>
+  <header class="admin-header">
+    <div class="container header-flex">
+      <div>
+        <h1>Painel Administrativo — Thaissap_Nails</h1>
+        <p class="subtitle">Gerencie serviços, preços, durações e horários bloqueados/ocupados.</p>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-outline">Ver vitrine</a>
+        <button type="button" id="btn-reset-data" class="btn btn-danger-outline">Restaurar padrão</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Coluna 1: Gerenciar Serviços -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Serviços</h2>
+        <span id="services-count" class="badge">0</span>
+      </div>
+
+      <!-- Formulário de cadastro / edição de serviço -->
+      <form id="service-form" class="card-form">
+        <h3 id="service-form-title">Novo serviço</h3>
+        <input type="hidden" id="service-edit-id" />
+
+        <div class="field">
+          <label for="srv-title">Nome do serviço</label>
+          <input type="text" id="srv-title" placeholder="Ex: Alongamento em gel na tips" required />
+        </div>
+
+        <div class="two-cols">
+          <div class="field">
+            <label for="srv-price">Preço (R$)</label>
+            <input type="number" id="srv-price" step="0.01" min="0" placeholder="120.00" required />
+          </div>
+
+          <div class="field">
+            <label for="srv-duration">Duração (minutos)</label>
+            <input type="number" id="srv-duration" step="10" min="15" placeholder="120" required />
+          </div>
+        </div>
+
+        <div class="field checkbox-field">
+          <input type="checkbox" id="srv-is-from" />
+          <label for="srv-is-from">Exibir como “A partir de”</label>
+        </div>
+
+        <div class="field">
+          <label for="srv-photo">URL da foto de capa</label>
+          <input
+            type="url"
+            id="srv-photo"
+            placeholder="https://placehold.co/600x400/3b1d2a/ffffff?text=Unhas"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="srv-description">Descrição</label>
+          <textarea id="srv-description" rows="2" placeholder="Detalhes do procedimento..." required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="srv-rules">Como vir para o atendimento</label>
+          <textarea id="srv-rules" rows="2" placeholder="Ex: Unhas limpas e tolerância de 15 min..." required></textarea>
+        </div>
+
+        <div class="form-buttons">
+          <button type="submit" id="btn-save-service" class="btn btn-primary">Salvar serviço</button>
+          <button type="button" id="btn-cancel-edit" class="btn btn-outline hidden">Cancelar edição</button>
+        </div>
+      </form>
+
+      <!-- Lista de serviços cadastrados -->
+      <div id="services-list" class="item-list"></div>
+    </section>
+
+    <!-- Coluna 2: Gerenciar Horários Ocupados / Bloqueados -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Horários ocupados / bloqueios</h2>
+      </div>
+
+      <form id="block-form" class="card-form">
+        <h3>Bloquear faixa de horário</h3>
+
+        <div class="field">
+          <label for="blk-date">Data</label>
+          <input type="date" id="blk-date" required />
+        </div>
+
+        <div class="two-cols">
+          <div class="field">
+            <label for="blk-start">Início</label>
+            <input type="time" id="blk-start" value="12:00" required />
+          </div>
+
+          <div class="field">
+            <label for="blk-end">Fim</label>
+            <input type="time" id="blk-end" value="13:00" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="blk-reason">Motivo / Cliente (opcional)</label>
+          <input type="text" id="blk-reason" placeholder="Ex: Almoço ou Cliente Mariana" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Adicionar bloqueio</button>
+      </form>
+
+      <div class="filter-bar">
+        <label for="filter-block-date">Filtrar por data:</label>
+        <input type="date" id="filter-block-date" />
+        <button type="button" id="btn-clear-filter" class="btn btn-outline btn-sm">Todos</button>
+      </div>
+
+      <div id="blocks-list" class="item-list"></div>
+    </section>
+  </main>
+
+  <script src="adm.js"></script>
+</body>
+</html>

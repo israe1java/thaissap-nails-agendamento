@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thaissap_Nails | Agendamento e Serviços</title>
+  <link rel="stylesheet" href="vitrine.css" />
+</head>
+<body>
+  <!-- Cabeçalho do perfil da manicure -->
+  <header class="profile-header">
+    <div class="container">
+      <img
+        id="nail-avatar"
+        src="https://placehold.co/130x130/2c1820/ffffff?text=TN"
+        alt="Foto de perfil Thaissap_Nails"
+        class="avatar"
+      />
+      <h1 id="nail-name">Thaissap_Nails</h1>
+      <p id="nail-location" class="location">Belo Horizonte / Contagem - MG</p>
+      <p id="nail-bio" class="bio">
+        Especialista em alongamento, blindagem e esmaltação em gel. Cuidado, acabamento natural e pontualidade em cada atendimento.
+      </p>
+
+      <div class="social-links">
+        <a id="link-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+          Falar no WhatsApp
+        </a>
+        <a id="link-instagram" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+          Ver perfil no Instagram
+        </a>
+      </div>
+
+      <div class="location-box">
+        <strong>Onde atendo</strong>
+        <p id="nail-address">Rua das Flores, 120 - Sala 02</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Vitrine de serviços -->
+  <main class="container">
+    <section class="services-section">
+      <div class="section-head">
+        <h2>Meus serviços</h2>
+        <p>Conheça meus serviços e clique em “Ver serviço” para ver fotos, regras e agendar.</p>
+      </div>
+
+      <div id="services-grid" class="services-grid">
+        <!-- Os cards de serviços são renderizados via JavaScript -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de visualização do serviço e agendamento -->
+  <div id="service-modal" class="modal hidden" aria-hidden="true">
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" id="modal-close" class="modal-close" aria-label="Fechar janela">&times;</button>
+
+      <!-- Etapa 1: Detalhes, galeria e adicionais -->
+      <div id="modal-step-details">
+        <div class="gallery-box">
+          <img id="modal-main-photo" src="" alt="Foto principal do serviço" class="modal-main-photo" />
+          <div id="modal-thumbnails" class="modal-thumbnails"></div>
+        </div>
+
+        <h3 id="modal-title">Nome do serviço</h3>
+        <div class="modal-info">
+          <span id="modal-price" class="chip chip-price">R$ 0,00</span>
+          <span id="modal-duration" class="chip chip-time">0h</span>
+        </div>
+
+        <p id="modal-description" class="modal-description"></p>
+
+        <div class="rules-box">
+          <h4>Como vir para o atendimento</h4>
+          <p id="modal-rules"></p>
+        </div>
+
+        <div id="addons-section" class="addons-section hidden">
+          <h4>Adicionais opcionais</h4>
+          <div id="addons-list" class="addons-list"></div>
+        </div>
+
+        <div class="modal-footer-summary">
+          <div>
+            <small>Total estimado</small>
+            <div class="total-line">
+              <strong id="summary-price">R$ 0,00</strong>
+              <span id="summary-duration">(0 min)</span>
+            </div>
+          </div>
+          <button type="button" id="btn-next-step" class="btn btn-primary">
+            Agendar este serviço
+          </button>
+        </div>
+      </div>
+
+      <!-- Etapa 2: Escolha de data, horário e envio -->
+      <div id="modal-step-booking" class="hidden">
+        <button type="button" id="btn-back-step" class="btn-back">&larr; Voltar aos detalhes</button>
+        <h3>Escolher data e horário</h3>
+
+        <form id="booking-form" class="booking-form">
+          <div class="field">
+            <label for="booking-date">Data do atendimento</label>
+            <input type="date" id="booking-date" required />
+          </div>
+
+          <div class="field">
+            <label>Horários livres</label>
+            <div id="slots-container" class="slots-grid">
+              <p class="muted-note">Selecione uma data para ver os horários disponíveis.</p>
+            </div>
+            <input type="hidden" id="booking-slot" required />
+          </div>
+
+          <div class="field">
+            <label for="client-name">Seu nome</label>
+            <input type="text" id="client-name" placeholder="Digite seu nome completo" required />
+          </div>
+
+          <div class="field">
+            <label for="client-whatsapp">Seu WhatsApp</label>
+            <input type="tel" id="client-whatsapp" placeholder="(31) 99999-9999" required />
+          </div>
+
+          <div id="deposit-box" class="deposit-box"></div>
+
+          <button type="submit" class="btn btn-primary btn-full">
+            Solicitar agendamento no WhatsApp
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="vitrine.js"></script>
+</body>
+</html>
