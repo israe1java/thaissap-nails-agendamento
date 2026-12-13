@@ -5,11 +5,11 @@ const STORAGE_KEY = "thaissap_nails_data_v1";
 const DEFAULT_DATA = {
   profile: {
     name: "Thaissap_Nails",
-    location: "Belo Horizonte / Contagem - MG",
+    location: "Morada da Serra, Ibirité - MG",
     bio: "Especialista em alongamento, blindagem e esmaltação em gel. Cuidado, acabamento natural e pontualidade em cada atendimento.",
-    address: "Rua das Flores, 120 - Sala 02",
-    whatsappNumber: "5531999999999",
-    instagramUrl: "https://instagram.com",
+    address: "Morada da Serra, Ibirité - MG",
+    whatsappNumber: "5531997227572",
+    instagramUrl: "https://instagram.com/thaissap_nails",
     avatar: "https://placehold.co/130x130/2c1820/ffffff?text=TN",
     workHours: {
       start: "09:00",
@@ -116,7 +116,14 @@ let state = loadState();
 
 // Persiste o estado atual no localStorage
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch (error) {
+    console.error("Erro ao salvar no localStorage:", error);
+    alert("Não foi possível salvar os dados no navegador.");
+    return false;
+  }
 }
 
 // Formata valores numéricos em Real (BRL)
@@ -304,9 +311,10 @@ els.serviceForm.addEventListener("submit", (e) => {
     });
   }
 
-  saveState();
-  renderServicesList();
-  resetServiceForm();
+  if (saveState()) {
+    renderServicesList();
+    resetServiceForm();
+  }
 });
 
 els.btnCancelEdit.addEventListener("click", resetServiceForm);
@@ -396,9 +404,10 @@ els.blockForm.addEventListener("submit", (e) => {
     reason
   });
 
-  saveState();
-  renderBlocksList();
-  els.blkReason.value = "";
+  if (saveState()) {
+    renderBlocksList();
+    els.blkReason.value = "";
+  }
 });
 
 // Filtro de bloqueios por data
